@@ -1,5 +1,28 @@
 import { describe, expect, it } from 'vitest'
-import { affordability, effectiveRate, minimumDown, mortgage, purchaseLoan, transferTax } from './finance'
+import { affordability, effectiveRate, minimumDown, mortgage, prepaymentComparison, purchaseLoan, transferTax } from './finance'
+
+describe('prepayment scenarios', () => {
+ it('matches the baseline when extras are zero', () => {
+  const result=prepaymentComparison(400000,4.5,25,0,0)
+  expect(result.monthsSaved).toBe(0)
+  expect(result.interestSaved).toBe(0)
+ })
+ it('reduces payoff time and interest, and caps the last payment', () => {
+  const result=prepaymentComparison(400000,4.5,25,150,1000)
+  expect(result.monthsSaved).toBeGreaterThan(0)
+  expect(result.interestSaved).toBeGreaterThan(0)
+  expect(result.accelerated.balance).toBe(0)
+  const short=prepaymentComparison(1000,0,1,2000,0)
+  expect(short.accelerated.schedule).toHaveLength(1)
+  expect(short.accelerated.schedule[0].payment).toBe(1000)
+ })
+ it('applies the annual lump sum at year end and requires non-negative extras', () => {
+  const result=prepaymentComparison(24000,0,2,0,1200)
+  expect(result.accelerated.schedule[10].payment).toBe(1000)
+  expect(result.accelerated.schedule[11].payment).toBe(2200)
+  expect(()=>prepaymentComparison(24000,0,2,-1,0)).toThrow()
+ })
+})
 
 describe('Canadian mortgage estimates', () => {
   it('explains missing down payment and an exhausted debt-service budget', () => {

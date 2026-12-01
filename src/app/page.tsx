@@ -1,6 +1,7 @@
 import { HeroImage } from '@/components/hero-image'
 import Link from 'next/link'
 import { ArrowRight, ArrowUpRight, BadgeCheck, ClipboardCheck, House, ListChecks, MessageSquare, Route, ShieldCheck } from 'lucide-react'
+import { mortgageJourneys } from '@/config/journeys'
 import { BookingButton } from '@/components/booking-button'
 import { SocialLinks } from '@/components/social-links'
 import { approvedTestimonials, Testimonials } from '@/components/testimonials'
@@ -13,7 +14,6 @@ import { articles, faqs, process as mortgageProcess, services } from '@/config/c
 import { publishedRates } from '@/config/rates'
 import { leadReady } from '@/lib/lead-config'
 
-const featured = [0,3,4,6,7,8,10]
 const stepIcons = [MessageSquare,Route,ListChecks,ClipboardCheck]
 
 export default function HomePage() {
@@ -26,7 +26,7 @@ export default function HomePage() {
       <HeroImage/>
     </div></section>
     <section className="rate-strip"><div className="container rate-preview"><div><h2>Mortgage rates</h2><p>{publishedRates.some(rate=>rate.status==='illustrative')?'Illustrative rates only':'Brokerage-approved rates'}</p></div>{publishedRates.slice(0,3).map(rate=><div className="rate-mini" key={rate.id}><strong>{rate.value.toFixed(2)}%</strong><span>{rate.term}-year {rate.type.toLowerCase()}</span></div>)}<Link className="text-link" href="/rates">See rate table <ArrowUpRight size={16}/></Link></div></section>
-    <section className="section"><div className="container"><div className="section-head"><div><h2>Find your next step.</h2><p>Explore the mortgage considerations that fit where you are today.</p></div><Link className="text-link" href="/mortgages">All mortgage topics <ArrowUpRight size={16}/></Link></div><div className="grid">{featured.map(index=>{const [id,title,description]=services[index];return <Card key={id} href={`/mortgages/${id}`} title={title} description={description} icon={House}/>})}</div></div></section>
+    <section className="section"><div className="container"><div className="section-head"><div><h2>Find your next step.</h2><p>Explore the mortgage considerations that fit where you are today.</p></div><Link className="text-link" href="/mortgages">All mortgage topics <ArrowUpRight size={16}/></Link></div><div className="grid">{mortgageJourneys.map(journey=><Card key={journey.title} href={journey.href} title={journey.title} description={journey.description} icon={House}/>)}</div></div></section>
     <section className="section tint"><div className="container split"><div><h2>Guidance at each decision.</h2><p>Compare the payment, upfront costs and flexibility of different mortgage options. Get clear on what to gather and what to ask before moving forward.</p><div className="actions"><Link className="text-link" href="/about">Get to know Meet <ArrowRight size={17}/></Link></div></div><div className="advisor-visual"><span className="advisor-mark" aria-hidden="true">MP</span><h3>Meet Patel</h3><p>{business.role} · Ontario</p><small>Professional portrait and biography pending approval</small><div className="advisor-social"><SocialLinks/></div></div></div></section>
     <section className="section"><div className="container"><div className="section-head"><h2>What to expect</h2></div><div className="steps">{mortgageProcess.map(([title,body],i)=>{const Icon=stepIcons[i];return <div className="step" key={title}><Icon size={24}/><h3>{title}</h3><p>{body}</p></div>})}</div></div></section>
     <section className="section tint"><div className="container"><div className="section-head"><div><h2>Run the numbers.</h2><p>See how your estimates change as you explore your options.</p></div><Link className="text-link" href="/tools">All calculators <ArrowUpRight size={16}/></Link></div><div className="grid">{calculators.map(({id,title,description,icon})=><Card key={id} href={`/tools/${id}`} title={title} description={description} icon={icon}/>)}</div></div></section>

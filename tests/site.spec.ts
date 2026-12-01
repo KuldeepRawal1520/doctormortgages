@@ -120,6 +120,37 @@ test('checklist restores progress before the next interaction',async ({page})=>{
  await expect(page.getByText('0 of 9 items checked')).toBeVisible()
 })
 
+test('prepayment analyzer compares zero and positive extra payments on mobile',async ({page})=>{
+ await page.setViewportSize({width:320,height:850})
+ await page.goto('/tools/prepayment-analyzer')
+ const monthly=page.getByLabel('Extra payment each month ($)')
+ await page.getByLabel('Lump sum at each year-end ($)').fill('0')
+ await monthly.fill('0')
+ await expect(page.getByRole('status')).toContainText('$0.00 less estimated interest · 0 months sooner')
+ await monthly.fill('100')
+ await expect(page.getByRole('status')).toHaveText(/ [1-9]\d* months sooner/)
+ await monthly.fill('-10')
+ await expect(page.getByRole('status')).toContainText('Enter a valid')
+ expect(await page.evaluate(()=>document.documentElement.scrollWidth)).toBeLessThanOrEqual(320)
+})
+
+test('new education guides, renewal options and application preparation join the existing journeys',async ({page,request})=>{
+ for(const slug of ['mortgage-documents','new-build-financing','overlapping-closing-dates','mortgage-fees']){
+  const response=await request.get(`/education/${slug}`)
+  expect(response.ok()).toBeTruthy()
+  expect(await response.text()).toContain('Apply this to your plans')
+ }
+ await page.goto('/mortgages/mortgage-renewal')
+ await expect(page.getByRole('heading',{name:'Compare three paths at maturity'})).toBeVisible()
+ await expect(page.getByRole('link',{name:'Set a renewal reminder'})).toHaveAttribute('href','/tools/renewal-reminder')
+ await page.goto('/apply')
+ await expect(page.getByRole('link',{name:'See the mortgage documents guide'})).toBeVisible()
+ await expect(page.getByRole('link',{name:'Book a Free Consultation'}).last()).toBeVisible()
+ await page.goto('/search')
+ await page.getByRole('searchbox').fill('prepayment analyzer')
+ await expect(page.getByRole('link',{name:'Mortgage prepayment analyzer'})).toHaveAttribute('href','/tools/prepayment-analyzer')
+})
+
 test('Realtor sheet updates, prints and downloads a PDF',async ({page})=>{
  await page.setViewportSize({width:390,height:844})
  await page.goto('/tools/realtor-financing-sheet')

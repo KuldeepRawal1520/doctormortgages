@@ -9,7 +9,7 @@ import { Navigation } from './navigation'
 const groups = [
  {title:'Mortgages',href:'/mortgages',items:services.map(([id,title]) => ({title,href:`/mortgages/${id}`}))},
  {title:'Calculators',href:'/tools',items:calculators.map(({id,title}) => ({title,href:`/tools/${id}`}))},
- {title:'Resources',href:'/education',items:[{title:'Education centre',href:'/education'},{title:'Mortgage blog',href:'/blog'},{title:'Mortgage checklist',href:'/tools/mortgage-checklist'},{title:'Realtor financing sheet',href:'/tools/realtor-financing-sheet'},{title:'Renewal reminder',href:'/tools/renewal-reminder'},{title:'Mortgage glossary',href:'/tools/mortgage-glossary'}]},
+ {title:'Resources',href:'/education',items:[{title:'Education centre',href:'/education'},{title:'Mortgage blog',href:'/blog'},{title:'Mortgage checklist',href:'/tools/mortgage-checklist'},{title:'Realtor financing sheet',href:'/tools/realtor-financing-sheet'},{title:'Renewal reminder',href:'/tools/renewal-reminder'},{title:'Mortgage glossary',href:'/tools/mortgage-glossary'},{title:'Mortgage document preparation',href:'/education/mortgage-documents'},{title:'Mortgage prepayment analyzer',href:'/tools/prepayment-analyzer'}]},
 ]
 export const legal = [['privacy','Privacy policy'],['terms','Terms of use'],['disclaimer','Disclaimer'],['accessibility','Accessibility'],['licensing','Brokerage licensing'],['complaints','Complaints']] as const
 

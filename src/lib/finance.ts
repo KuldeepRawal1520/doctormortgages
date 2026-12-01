@@ -13,8 +13,9 @@ function paymentFactor(rate: number, periods: number) {
   return rate === 0 ? 1 / periods : rate / -Math.expm1(-periods * Math.log1p(rate))
 }
 
-export function mortgage(amount: number, rate: number, years: number, term: number, frequency: Frequency, compounding: Compounding = 2) {
+export function mortgage(amount: number, rate: number, years: number, term: number, frequency: Frequency, compounding: Compounding = 2, extras = {perPayment:0,annually:0}) {
   if (!Number.isFinite(amount) || amount < .01 || !Number.isInteger(years) || years < 1 || years > 40 || !Number.isInteger(term) || term < 1 || term > years) throw new Error('Enter a positive balance and a term in whole years within the amortization.')
+  if (![extras.perPayment,extras.annually].every(finiteNonnegative)) throw new Error('Enter non-negative extra payments.')
   const periods = frequencies[frequency]
   const periodic = effectiveRate(rate, periods, compounding)
   const accelerated = frequency.startsWith('Accelerated')
@@ -24,7 +25,8 @@ export function mortgage(amount: number, rate: number, years: number, term: numb
   const schedule = []
   for (let period = 1; period <= term * periods && balance > 0; period++) {
     const interest = periodic * balance
-    const actual = balance + interest - payment < .0000001 ? balance + interest : payment
+    const scheduled = payment + extras.perPayment + (period % periods === 0 ? extras.annually : 0)
+    const actual = balance + interest - scheduled < .0000001 ? balance + interest : scheduled
     const principal = Math.min(balance, actual - interest)
     balance -= principal
     totalInterest += interest
@@ -80,6 +82,12 @@ export function affordability({income, down, debts, taxes, heating, condo, rate,
   const financed = purchaseLoan(price, downCents / 100, years, homeStartEligible)
   const qualifyingPayment = financed.loan * qualifyingFactor
   return { price, loan: financed.loan, payment: financed.loan * paymentFactor(actualRate, years * 12), qualifying, gds: (qualifyingPayment + housing) / monthlyIncome * 100, tds: (qualifyingPayment + housing + debts) / monthlyIncome * 100, cash: downCents / 100 + price * .02 + financed.ontarioPremiumTax }
+}
+
+export function prepaymentComparison(balance: number, rate: number, years: number, monthly: number, annual: number) {
+  const regular = mortgage(balance,rate,years,years,'Monthly')
+  const accelerated = mortgage(balance,rate,years,years,'Monthly',2,{perPayment:monthly,annually:annual})
+  return {regular,accelerated,monthsSaved:regular.schedule.length-accelerated.schedule.length,interestSaved:Math.max(0,regular.totalInterest-accelerated.totalInterest)}
 }
 
 const baseBrackets = [[55000,.005],[250000,.01],[400000,.015],[2000000,.02]] as const
