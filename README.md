@@ -32,7 +32,7 @@ Edit business.ts, content.ts, blog.ts and rates.ts in src/config. Mortgage topic
 
 ## Inquiry delivery
 
-Set the approved HTTPS booking or application URLs in the appropriate Vercel environment. Inquiries and email reminders are off by default. See [customer data integrations](docs/CUSTOMER_DATA_INTEGRATIONS.md) for approval gates, provider configuration, throttling, retries and retention. The website accepts no application documents. The calendar reminder and financing-sheet PDF work in the browser without an account or external service.
+Calendly consultation booking is activated with the confirmed URL in src/config/business.ts. Set a brokerage-approved secure application URL in the appropriate Vercel environment when supplied. Inquiries and email reminders are off by default. See [customer data integrations](docs/CUSTOMER_DATA_INTEGRATIONS.md) for approval gates, provider configuration, throttling, retries and retention. The website accepts no application documents. The calendar reminder and financing-sheet PDF work in the browser without an account or external service.
 
 ## Vercel
 

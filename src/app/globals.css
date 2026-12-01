@@ -140,8 +140,25 @@ th{background:#f1eee3}
 .contact-info a{text-decoration:underline;text-underline-offset:3px}
 .gap-top{margin-top:24px}
 @media(max-width:1024px){.container{width:calc(100% - 56px)}.header-inner{gap:12px}.menu-links{gap:13px}.hero-photo{min-height:370px}.hero h1{font-size:clamp(2.6rem,6.9vw,5rem)}}
-@media(max-width:960px){.header-inner{min-height:62px}.menu-toggle,.mobile-search{display:flex}.desktop-search{display:none}.mobile-home{display:block}.menu-links{display:none;position:absolute;left:0;right:0;top:100%;max-height:75dvh;overflow:auto;background:var(--paper);padding:16px 24px;border-bottom:1px solid var(--border)}.menu-links.mobile-open{display:grid;gap:10px}.menu-links>.button{justify-self:start}.mega-menu{position:static;transform:none;width:auto;box-shadow:none;padding:10px;margin:4px 0;border-radius:8px}.mega-links{grid-template-columns:repeat(2,minmax(0,1fr))}.rate-preview{grid-template-columns:repeat(3,minmax(0,1fr))}.rate-preview>div:first-child,.rate-preview>.text-link{grid-column:1/-1}.footer-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.section{padding-block:48px}}
+@media(max-width:1120px){.header-inner{min-height:62px}.menu-toggle,.mobile-search{display:flex}.desktop-search{display:none}.mobile-home{display:block}.menu-links{display:none;position:absolute;left:0;right:0;top:100%;max-height:75dvh;overflow:auto;background:var(--paper);padding:16px 24px;border-bottom:1px solid var(--border)}.menu-links.mobile-open{display:grid;gap:10px}.menu-links>.button{justify-self:start}.mega-menu{position:static;transform:none;width:auto;box-shadow:none;padding:10px;margin:4px 0;border-radius:8px}.mega-links{grid-template-columns:repeat(2,minmax(0,1fr))}.rate-preview{grid-template-columns:repeat(3,minmax(0,1fr))}.rate-preview>div:first-child,.rate-preview>.text-link{grid-column:1/-1}.footer-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.section{padding-block:48px}}
 @media(max-width:620px){.container{width:calc(100% - 32px)}.hero{padding-block:35px}.hero-grid,.split,.calc-layout{grid-template-columns:1fr}.hero-photo{min-height:270px;border-bottom-right-radius:40px}.hero h1{font-size:clamp(2.45rem,10.5vw,3.75rem)}.hero-copy>p{margin-top:15px}.section-head,.consult{align-items:flex-start;flex-direction:column}.section-head{gap:10px}.grid,.steps{grid-template-columns:repeat(2,minmax(0,1fr))}.card{padding:14px 29px 13px 13px}.card-arrow{right:7px;top:10px}.card-arrow svg{width:16px}.card h3{font-size:1.08rem}.card p{font-size:.82rem}.footer-grid{gap:18px}.footer-grid>div{overflow-wrap:anywhere}.panel{padding:15px}.consult{padding:23px}.rate-mini{padding-left:8px}.rate-mini strong{font-size:1.4rem}}
 @media(max-width:355px){.brand{font-size:1.22rem}.brand-icon{width:30px;height:30px}.grid,.form-grid{grid-template-columns:1fr}}
+.utility-contact>a,.social-links{display:inline-flex;align-items:center;gap:7px}
+.utility-contact{gap:12px!important}
+.social-links{gap:5px}
+.social-links a{display:inline-grid;place-items:center;width:32px;height:32px;border:1px solid currentColor;border-radius:50%}
+.social-links a:hover{color:#536c30}
+.utility .social-links a{width:25px;height:25px;border-color:#f9ead77a}
+.utility .social-links svg{width:13px;height:13px}
+.footer .social-links{margin-block:7px}
+.footer .social-links a:hover,.utility .social-links a:hover{color:var(--color-lime)}
+.advisor-social{display:flex;justify-content:center}
+.booking-dialog{width:min(760px,calc(100% - 32px));max-width:none;max-height:94dvh;margin:auto;padding:0;border:1px solid var(--border);border-radius:15px;background:var(--paper);color:var(--ink);overflow:auto}
+.booking-dialog::backdrop{background:#202a1d99}
+.booking-heading{display:grid;grid-template-columns:1fr auto;align-items:center;gap:7px;padding:18px 21px;border-bottom:1px solid var(--border)}
+.booking-heading h2{font-size:clamp(1.2rem,3vw,2.1rem)}
+.booking-heading p{grid-column:1/-1}
+.booking-dialog iframe{display:block;width:100%;height:min(690px,calc(92dvh - 112px));min-height:270px;border:0}
+@media(max-width:620px){.booking-dialog{width:100%;border-inline:0;border-radius:0}.booking-heading{padding:12px 14px}}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
 @media print{.header,.utility,.footer,.skip,.button,.no-print,.breadcrumbs{display:none!important}.container{width:100%}.calc-layout{display:block}.panel{break-inside:avoid}.section{padding:12px 0}}

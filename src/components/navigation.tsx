@@ -4,6 +4,7 @@ import Link from 'next/link'
 import { usePathname } from 'next/navigation'
 import { ArrowUpRight, ChevronDown, Menu, Search, X } from 'lucide-react'
 import { useEffect, useRef, useState } from 'react'
+import { BookingButton } from './booking-button'
 import { Button } from './ui/button'
 
 type MenuItem = { title:string, href:string }
@@ -47,6 +48,7 @@ export function Navigation({groups}: {groups:{title:string,href:string,items:Men
       <Link href="/contact" onClick={()=>{setMobile(false);setOpen('')}} aria-current={path === '/contact' ? 'page' : undefined}>Contact</Link>
       <Link className="icon-button desktop-search" href="/search" aria-label="Search"><Search size={19}/></Link>
       <Button asChild><Link href="/apply" onClick={()=>{setMobile(false);setOpen('')}}>Apply now <ArrowUpRight size={17}/></Link></Button>
+      <BookingButton variant="lime"/>
     </div>
   </nav>
 }

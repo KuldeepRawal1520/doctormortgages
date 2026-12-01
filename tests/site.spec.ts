@@ -154,3 +154,41 @@ test('development indexing and customer data gates stay closed',async ({page,req
  for(const path of ['/api/inquiries','/api/renewal-reminders','/api/renewal-reminders/confirm']) expect((await request.post(path,{data:{}})).status()).toBe(503)
  expect((await request.get('/api/renewal-reminders/deliver')).status()).toBe(503)
 })
+
+test('public consultation and profile links are present on key pages',async ({page})=>{
+ for(const path of ['/','/mortgages/mortgage-renewal','/about','/contact']){
+  await page.goto(path)
+  await expect(page.locator('main').getByRole('link',{name:'Book a Free Consultation'}).first()).toBeVisible()
+ }
+ for(const region of [page.locator('.utility'),page.locator('footer'),page.locator('main')]){
+  const instagram=region.getByRole('link',{name:'Doctor Mortgages on Instagram'})
+  const linkedin=region.getByRole('link',{name:'Meet Patel on LinkedIn'})
+  await expect(instagram).toHaveAttribute('href','https://www.instagram.com/doctormortgages/')
+  await expect(linkedin).toHaveAttribute('href','https://www.linkedin.com/in/meet-patel-a5272b20b/')
+  for(const link of [instagram,linkedin]){
+   await expect(link).toHaveAttribute('target','_blank')
+   await expect(link).toHaveAttribute('rel','noopener noreferrer')
+  }
+ }
+})
+
+for(const width of [320,1440]){
+ test(`Calendly dialog and fallback work at ${width}px`,async ({page})=>{
+  await page.setViewportSize({width,height:850})
+  await page.route('https://calendly.com/**',route=>route.fulfill({contentType:'text/html',body:'<h1>Calendly fixture</h1>'}))
+  await page.goto('/')
+  await expect(page.getByTitle('Calendly consultation booking')).toHaveCount(0)
+  const booking=page.locator('main').getByRole('link',{name:'Book a Free Consultation'}).first()
+  await booking.click()
+  const dialog=page.getByRole('dialog',{name:'Book a Free Consultation'})
+  await expect(dialog).toBeVisible()
+  const frame=dialog.getByTitle('Calendly consultation booking')
+  await expect(frame).toHaveAttribute('src',/^https:\/\/calendly\.com\/doctormortgages\/30min\?.*embed_type=Inline/)
+  await expect(frame.contentFrame().getByRole('heading',{name:'Calendly fixture'})).toBeVisible()
+  await expect(dialog.getByRole('link',{name:'Open in Calendly'})).toHaveAttribute('href','https://calendly.com/doctormortgages/30min')
+  expect((await dialog.boundingBox())!.width).toBeLessThanOrEqual(width)
+  await dialog.getByRole('button',{name:'Close booking'}).click()
+  await expect(dialog).toBeHidden()
+  await expect(booking).toBeFocused()
+ })
+}
