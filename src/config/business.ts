@@ -11,6 +11,8 @@ export const business = {
   email: 'meet@fidesmortgages.ca',
   alternateEmail: 'doctormortgageca@gmail.com',
   address: 'Suite 302, 2225 Markham Road, Toronto, ON M1B 2W4',
+  calendly: 'https://calendly.com/doctormortgages/30min',
+  linkedin: 'https://www.linkedin.com/in/meet-patel-a5272b20b/',
   instagram: 'https://www.instagram.com/doctormortgages/',
   youtube: 'https://www.youtube.com/@DoctorMortgages',
   locale: 'en-CA',

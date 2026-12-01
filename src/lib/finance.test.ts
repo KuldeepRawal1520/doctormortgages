@@ -2,6 +2,34 @@ import { describe, expect, it } from 'vitest'
 import { affordability, effectiveRate, minimumDown, mortgage, purchaseLoan, transferTax } from './finance'
 
 describe('Canadian mortgage estimates', () => {
+  it('explains missing down payment and an exhausted debt-service budget', () => {
+    const inputs={income:120000,down:0,debts:100,taxes:4000,heating:130,condo:0,rate:4,years:25}
+    expect(()=>affordability(inputs)).toThrow(/down payment/)
+    expect(()=>affordability({...inputs,down:50000,debts:10000})).toThrow(/no qualifying mortgage/)
+    expect(()=>affordability({...inputs,down:50000,years:NaN})).toThrow(/amortization/)
+  })
+  it('guards valid calendar periods and pays the exact final balance', () => {
+    expect(()=>mortgage(480000,4.5,1.1,1.1,'Monthly')).toThrow(/whole years/)
+    const result=mortgage(480000,4.5,25,25,'Monthly')
+    expect(result.balance).toBe(0)
+    expect(result.schedule.at(-1)?.balance).toBe(0)
+  })
+  it('supports eligible CMHC Home Start and cent-accurate insurance thresholds', () => {
+    expect(purchaseLoan(500000,25000,30,true).premium).toBe(19950)
+    expect(()=>purchaseLoan(500000,25000,30,false)).toThrow(/eligible first-time buyer/)
+    expect(()=>purchaseLoan(500000,25000,31,true)).toThrow(/cannot exceed 30/)
+    expect(purchaseLoan(500000,100000,30).premium).toBe(0)
+    expect(purchaseLoan(500000,50000).premium).toBe(13950)
+    expect(()=>purchaseLoan(1500000,299999.99)).toThrow(/Canadian minimum/)
+    const result=affordability({income:120000,down:35000,debts:200,taxes:4000,heating:130,condo:0,rate:4,years:30,homeStartEligible:true})
+    expect(result.loan).toBeGreaterThan(result.price-35000)
+  })
+  it('applies marginal Toronto brackets above $3 million', () => {
+    const before=transferTax(3000000,'Ontario','Toronto',false)
+    const after=transferTax(4000000,'Ontario','Toronto',false)
+    expect(after.municipal-before.municipal).toBe(44000)
+    expect(after.provincial-before.provincial).toBe(25000)
+  })
   it('amortizes a zero-rate loan', () => {
     const result = mortgage(300000, 0, 25, 5, 'Monthly')
     expect(result.payment).toBeCloseTo(1000, 9)

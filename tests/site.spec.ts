@@ -12,7 +12,7 @@ test('navigation, site search and deep links work', async ({page})=>{
 
 test('payments update and invalid inputs suppress the estimate', async ({page})=>{
  await page.goto('/tools/mortgage-payment-calculator')
- await expect(page.getByText('$2,878.06',{exact:true})).toBeVisible()
+ await expect(page.getByText('Estimated payment',{exact:true}).locator('..').getByText('$2,878.06',{exact:true})).toBeVisible()
  await page.getByLabel('Interest rate (%)').fill('0')
  await expect(page.getByText('Estimated payment',{exact:true}).locator('..').getByText('$1,733.33',{exact:true})).toBeVisible()
  await page.getByLabel('Down payment (%)').fill('1')
@@ -51,6 +51,8 @@ test('mobile disclosure supports keyboard dismissal',async ({page})=>{
  await page.keyboard.press('Escape')
  await expect(calculators).toHaveAttribute('aria-expanded','false')
  await expect(calculators).toBeFocused()
+ await page.keyboard.press('Escape')
+ await expect(page.getByRole('button',{name:'Open menu'})).toBeFocused()
 })
 
 test('all remaining calculators respond to scenario inputs',async ({page})=>{
@@ -69,7 +71,7 @@ test('all remaining calculators respond to scenario inputs',async ({page})=>{
 
  await page.goto('/tools/closing-costs-calculator')
  await page.getByLabel('Purchase price ($)').fill('500000')
- await expect(page.getByText('Total estimated closing costs').locator('..').getByText('$9,475.00',{exact:true})).toBeVisible()
+ await expect(page.getByText('Total estimated closing costs').locator('..').getByText('$9,447.84',{exact:true})).toBeVisible()
 
  await page.goto('/tools/land-transfer-tax-calculator')
  await page.getByLabel('Purchase price ($)').fill('500000')
@@ -92,3 +94,101 @@ test('homepage, content and tool directory links resolve', async ({page,request}
  }
  expect(visited.size).toBeGreaterThan(50)
 })
+
+test('affordability explains unavailable financing and supports eligible insured amortization',async ({page})=>{
+ await page.goto('/tools/mortgage-affordability-calculator')
+ await page.getByLabel('Down payment ($)').fill('0')
+ await expect(page.getByRole('status')).toContainText('available down payment funds')
+ await page.getByLabel('Down payment ($)').fill('35000')
+ await page.getByLabel('Monthly debt payments ($)').fill('10000')
+ await expect(page.getByRole('status')).toContainText('no qualifying mortgage payment')
+ await page.getByLabel('Monthly debt payments ($)').fill('200')
+ await page.getByLabel('Amortization (years)').fill('25.5')
+ await expect(page.getByRole('status')).toContainText('amortization')
+ await page.getByLabel('Amortization (years)').fill('30')
+ await page.getByLabel('Eligible first-time buyer or buying a newly built home').check()
+ await expect(page.getByText('Estimated purchasing power')).toBeVisible()
+})
+
+test('checklist restores progress before the next interaction',async ({page})=>{
+ await page.goto('/tools/mortgage-checklist')
+ const item=page.getByRole('checkbox',{name:'Recent pay statements'})
+ await item.check()
+ await page.reload()
+ await expect(item).toBeChecked()
+ await item.uncheck()
+ await expect(page.getByText('0 of 9 items checked')).toBeVisible()
+})
+
+test('Realtor sheet updates, prints and downloads a PDF',async ({page})=>{
+ await page.setViewportSize({width:390,height:844})
+ await page.goto('/tools/realtor-financing-sheet')
+ await page.getByLabel('Annual interest rate (%)').fill('0')
+ await expect(page.getByText('$1,733.33',{exact:true})).toBeVisible()
+ expect(await page.evaluate(()=>document.documentElement.scrollWidth)).toBeLessThanOrEqual(390)
+ const downloaded=page.waitForEvent('download')
+ await page.getByRole('button',{name:'Download PDF'}).click()
+ const file=await downloaded
+ expect(file.suggestedFilename()).toBe('doctor-mortgages-financing-estimate.pdf')
+ const stream=await file.createReadStream()
+ const chunks:Buffer[]=[]
+ for await (const chunk of stream) chunks.push(Buffer.from(chunk))
+ expect(Buffer.concat(chunks).subarray(0,5).toString()).toBe('%PDF-')
+ await page.emulateMedia({media:'print'})
+ await expect(page.getByRole('heading',{name:'Financing estimate'})).toBeVisible()
+ await expect(page.getByRole('heading',{name:'Property and financing assumptions'})).toBeHidden()
+})
+
+test('development indexing and customer data gates stay closed',async ({page,request})=>{
+ await page.goto('/')
+ await expect(page.locator('meta[name="robots"]')).toHaveAttribute('content',/noindex/)
+ expect(await (await request.get('/robots.txt')).text()).toContain('Allow: /')
+ expect(await (await request.get('/robots.txt')).text()).not.toContain('Disallow: /')
+ await page.goto('/tools/renewal-reminder')
+ await expect(page.getByText(/Email reminders are currently unavailable/)).toBeVisible()
+ await expect(page.getByRole('button',{name:'Request email reminder'})).toHaveCount(0)
+ await page.getByLabel('Mortgage maturity date').fill('2030-01-01')
+ const downloadable=page.waitForEvent('download')
+ await page.getByRole('button',{name:'Download calendar reminder'}).click()
+ expect((await downloadable).suggestedFilename()).toBe('mortgage-renewal.ics')
+ for(const path of ['/api/inquiries','/api/renewal-reminders','/api/renewal-reminders/confirm']) expect((await request.post(path,{data:{}})).status()).toBe(503)
+ expect((await request.get('/api/renewal-reminders/deliver')).status()).toBe(503)
+})
+
+test('public consultation and profile links are present on key pages',async ({page})=>{
+ for(const path of ['/','/mortgages/mortgage-renewal','/about','/contact']){
+  await page.goto(path)
+  await expect(page.locator('main').getByRole('link',{name:'Book a Free Consultation'}).first()).toBeVisible()
+ }
+ for(const region of [page.locator('.utility'),page.locator('footer'),page.locator('main')]){
+  const instagram=region.getByRole('link',{name:'Doctor Mortgages on Instagram'})
+  const linkedin=region.getByRole('link',{name:'Meet Patel on LinkedIn'})
+  await expect(instagram).toHaveAttribute('href','https://www.instagram.com/doctormortgages/')
+  await expect(linkedin).toHaveAttribute('href','https://www.linkedin.com/in/meet-patel-a5272b20b/')
+  for(const link of [instagram,linkedin]){
+   await expect(link).toHaveAttribute('target','_blank')
+   await expect(link).toHaveAttribute('rel','noopener noreferrer')
+  }
+ }
+})
+
+for(const width of [320,1440]){
+ test(`Calendly dialog and fallback work at ${width}px`,async ({page})=>{
+  await page.setViewportSize({width,height:850})
+  await page.route('https://calendly.com/**',route=>route.fulfill({contentType:'text/html',body:'<h1>Calendly fixture</h1>'}))
+  await page.goto('/')
+  await expect(page.getByTitle('Calendly consultation booking')).toHaveCount(0)
+  const booking=page.locator('main').getByRole('link',{name:'Book a Free Consultation'}).first()
+  await booking.click()
+  const dialog=page.getByRole('dialog',{name:'Book a Free Consultation'})
+  await expect(dialog).toBeVisible()
+  const frame=dialog.getByTitle('Calendly consultation booking')
+  await expect(frame).toHaveAttribute('src',/^https:\/\/calendly\.com\/doctormortgages\/30min\?.*embed_type=Inline/)
+  await expect(frame.contentFrame().getByRole('heading',{name:'Calendly fixture'})).toBeVisible()
+  await expect(dialog.getByRole('link',{name:'Open in Calendly'})).toHaveAttribute('href','https://calendly.com/doctormortgages/30min')
+  expect((await dialog.boundingBox())!.width).toBeLessThanOrEqual(width)
+  await dialog.getByRole('button',{name:'Close booking'}).click()
+  await expect(dialog).toBeHidden()
+  await expect(booking).toBeFocused()
+ })
+}

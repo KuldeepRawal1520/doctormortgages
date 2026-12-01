@@ -5,7 +5,7 @@ import { business } from '@/config/business'
 import Link from 'next/link'
 
 const policies: Record<typeof legal[number][0], string> = {
-  privacy: 'When enabled, inquiry forms use contact details and the information you submit to reply to your request. Verification and email delivery providers process information needed to perform those services. Ask Meet Patel about access, corrections and retention.',
+  privacy: 'When you open consultation booking, Calendly provides the booking interface and processes details you choose to submit there. When enabled, inquiry forms use contact details and the information you submit to reply to your request. Verification and email delivery providers process information needed to perform those services. Ask Meet Patel about access, corrections and retention.',
   terms: 'Use this site for personal mortgage research. Check any estimate against documents from your lender, brokerage and legal adviser before acting on it.',
   disclaimer: 'The calculators use simplified assumptions and illustrative rates. Your lender determines eligibility, payment terms, fees and approval. Tax calculations cover the scenarios described on each calculator.',
   accessibility: 'This site aims to support keyboard navigation, accessible form labels, clear focus states and responsive layouts. If an issue prevents you from using any feature, contact us and describe the page or task.',

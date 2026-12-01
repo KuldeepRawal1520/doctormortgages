@@ -1,6 +1,6 @@
 import Link from 'next/link'
-import { ArrowRight, ArrowUpRight, type LucideIcon } from 'lucide-react'
-import { Button } from './ui/button'
+import { ArrowUpRight, type LucideIcon } from 'lucide-react'
+import { BookingButton } from './booking-button'
 
 export function PageHero({title,description,parent}: {title:string,description:string,parent?:{title:string,href:string}}) {
   return <section className="page-hero"><div className="container"><nav aria-label="Breadcrumb" className="breadcrumbs"><Link href="/">Home</Link><span aria-hidden="true">/</span>{parent && <><Link href={parent.href}>{parent.title}</Link><span aria-hidden="true">/</span></>}<span aria-current="page">{title}</span></nav><h1>{title}</h1><p>{description}</p></div></section>
@@ -11,7 +11,7 @@ export function Card({href,title,description,icon:Icon}: {href:string,title:stri
 }
 
 export function Consultation() {
-  return <section className="section"><div className="container consult"><div><h2>Talk through your mortgage options.</h2><p>Have a question about buying, renewing or using your home equity?</p></div><Button asChild variant="lime"><Link href="/contact">Contact Meet Patel <ArrowRight size={17}/></Link></Button></div></section>
+  return <section className="section"><div className="container consult"><div><h2>Talk through your mortgage options.</h2><p>Have a question about buying, renewing or using your home equity?</p></div><BookingButton variant="lime"/></div></section>
 }
 
 export function Faq({items}: {items:readonly {q:string,a:string}[]}) {

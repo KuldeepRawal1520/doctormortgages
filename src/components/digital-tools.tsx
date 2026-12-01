@@ -1,6 +1,6 @@
 'use client'
 
-import { useState } from 'react'
+import { useState, useSyncExternalStore } from 'react'
 import { Button } from './ui/button'
 import { reminderDate } from '@/lib/renewal-reminder'
 
@@ -16,31 +16,41 @@ const glossary = [
  ['Equity','The value of a property minus debt secured against it.'],
  ['Fixed rate','A contractual interest rate that stays the same during the term.'],
  ['Gross debt service','The share of gross income used for mortgage payments and certain housing expenses.'],
- ['Prepayment privilege','An allowance to make additional payments within your mortgage agreement.'],
  ['Pre-approval','A lender’s conditional assessment of how much you may be eligible to borrow.'],
+ ['Prepayment privilege','An allowance to make additional payments within your mortgage agreement.'],
  ['Prime rate','A lending benchmark that many variable-rate mortgages reference.'],
  ['Term','The duration of the current mortgage contract.'],
  ['Total debt service','The share of gross income allocated to housing costs and other debt obligations.'],
  ['Variable rate','An interest rate that can change during the term, often in relation to lender prime.'],
 ] as const
 
-export function MortgageChecklist() {
- const [completed,setCompleted] = useState<string[]>(()=>{
-   if(typeof window==='undefined') return []
-   try {const saved=JSON.parse(window.localStorage.getItem('dm-checklist')||'[]');return Array.isArray(saved)?saved.filter(x=>typeof x==='string'):[]} catch {return []}
- })
- const [active,setActive] = useState(false)
- const selected = active ? completed : []
- function toggle(item:string) {
-   const next = completed.includes(item) ? completed.filter(value=>value!==item) : [...completed,item]
-   setActive(true)
-   setCompleted(next)
-   try {window.localStorage.setItem('dm-checklist',JSON.stringify(next))} catch {/* The checklist also works in memory. */}
- }
- return <div className="prose"><Button onClick={()=>setActive(true)} variant="outline" className="no-print">Show saved progress</Button><p aria-live="polite">{selected.length} of 9 items checked</p>{checklist.map(([category,...items])=><div className="panel gap-top" key={category}><h2>{category}</h2>{items.map(item=><label key={item} className="check"><input type="checkbox" checked={selected.includes(item)} onChange={()=>toggle(item)}/>{item}</label>)}</div>)}<div className="actions"><Button onClick={()=>window.print()}>Print or save as PDF</Button></div></div>
+const checklistItems = checklist.flatMap(([, ...items]) => items)
+const checklistSnapshot = () => {
+ try {return window.localStorage.getItem('dm-checklist') ?? '[]'} catch {return '[]'}
+}
+const emptyChecklist = () => '[]'
+const subscribeChecklist = (notify: () => void) => {
+ window.addEventListener('storage',notify)
+ return () => window.removeEventListener('storage',notify)
 }
 
-export function RenewalReminder() {
+export function MortgageChecklist() {
+ const snapshot = useSyncExternalStore(subscribeChecklist,checklistSnapshot,emptyChecklist)
+ const [fallback,setFallback] = useState<string[]>()
+ let stored: unknown
+ try {stored=JSON.parse(snapshot)} catch {stored=[]}
+ const selected = fallback ?? checklistItems.filter(item=>Array.isArray(stored) && stored.includes(item))
+ function toggle(item:string) {
+   const next = selected.includes(item) ? selected.filter(value=>value!==item) : [...selected,item]
+   try {
+     window.localStorage.setItem('dm-checklist',JSON.stringify(next))
+     window.dispatchEvent(new Event('storage'))
+   } catch {setFallback(next)}
+ }
+ return <div className="prose"><p aria-live="polite">{selected.length} of {checklistItems.length} items checked</p>{checklist.map(([category,...items])=><div className="panel gap-top" key={category}><h2>{category}</h2>{items.map(item=><label key={item} className="check"><input type="checkbox" checked={selected.includes(item)} onChange={()=>toggle(item)}/>{item}</label>)}</div>)}<div className="actions"><Button onClick={()=>window.print()}>Print or save as PDF</Button></div></div>
+}
+
+export function RenewalReminder({emailEnabled=false}: {emailEnabled?:boolean}) {
  const [date,setDate] = useState('')
  const [days,setDays] = useState('120')
  const [feedback,setFeedback] = useState('')
@@ -62,7 +72,7 @@ export function RenewalReminder() {
    setTimeout(()=>URL.revokeObjectURL(url),1000)
    setFeedback('Open the downloaded calendar file to add the reminder.')
  }
- return <div className="panel prose"><p className="notice">Email reminders are currently unavailable. Add a reminder to your own calendar below.</p><div className="form-grid"><label className="field">Mortgage maturity date<input type="date" value={date} onChange={e=>setDate(e.target.value)}/></label><label className="field">Remind me before maturity<select value={days} onChange={e=>setDays(e.target.value)}><option value={120}>120 days</option><option value={90}>90 days</option><option value={60}>60 days</option><option value={30}>30 days</option></select></label></div><div className="actions"><Button onClick={download}>Download calendar reminder</Button></div>{feedback&&<p className="notice" role="status">{feedback}</p>}</div>
+ return <div className="panel prose"><h2>Calendar reminder</h2>{!emailEnabled && <p className="notice">Email reminders are currently unavailable. Add a reminder to your own calendar below.</p>}<div className="form-grid"><label className="field">Mortgage maturity date<input type="date" value={date} onChange={e=>setDate(e.target.value)}/></label><label className="field">Remind me before maturity<select value={days} onChange={e=>setDays(e.target.value)}><option value={120}>120 days</option><option value={90}>90 days</option><option value={60}>60 days</option><option value={30}>30 days</option></select></label></div><div className="actions"><Button onClick={download}>Download calendar reminder</Button></div>{feedback&&<p className="notice" role="status">{feedback}</p>}</div>
 }
 
 export function Glossary() {
