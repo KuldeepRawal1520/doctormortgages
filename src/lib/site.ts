@@ -4,7 +4,7 @@ import { posts } from '@/config/blog'
 import { approvedHttpsUrl } from '@/config/business'
 
 export const siteUrl = approvedHttpsUrl(process.env.SITE_URL) ?? approvedHttpsUrl(process.env.VERCEL_PROJECT_PRODUCTION_URL && `https://${process.env.VERCEL_PROJECT_PRODUCTION_URL}`)
-export const indexable = process.env.SITE_INDEXABLE === 'true' && process.env.VERCEL_ENV !== 'preview'
+export const indexable = process.env.SITE_INDEXABLE === 'true' && Boolean(approvedHttpsUrl(process.env.SITE_URL)) && (!process.env.VERCEL_ENV || process.env.VERCEL_ENV === 'production')
 export const searchIndex = [
  {title:'Mortgage rates',href:'/rates',description:'Compare example rates'},
  {title:'About Meet Patel',href:'/about',description:'Ontario mortgage agent and brokerage information'},

@@ -5,13 +5,13 @@ import Link from 'next/link'
 import { useEffect, useRef, useState } from 'react'
 import { useForm } from 'react-hook-form'
 import { purposes } from '@/config/rates'
-import { leadSchema, type Lead } from '@/lib/lead-schema'
+import { createLeadSchema, type Lead, type LeadMode } from '@/lib/lead-schema'
 import { Button } from './ui/button'
 
 type Turnstile = {render: (element:HTMLElement, options:Record<string, unknown>)=>string, reset:(id:string)=>void, remove:(id:string)=>void}
 const turnstile = () => (window as Window & {turnstile?: Turnstile}).turnstile
 
-export function LeadForm({enabled, mode, siteKey}: {enabled:boolean,mode:string,siteKey?: string}) {
+export function LeadForm({enabled, mode, siteKey}: {enabled:boolean,mode:LeadMode,siteKey?: string}) {
   const {register,handleSubmit,setError,reset,formState:{errors,isSubmitting}} = useForm<Lead>({defaultValues:{name:'',email:'',phone:'',purpose:'Purchase',preferredTime:'',message:'',consent:false,website:''}})
   const [token,setToken] = useState('')
   const [ready,setReady] = useState(false)
@@ -28,7 +28,7 @@ export function LeadForm({enabled, mode, siteKey}: {enabled:boolean,mode:string,
 
   async function submit(values: Lead) {
     setFeedback('')
-    const parsed = leadSchema.safeParse(values)
+    const parsed = createLeadSchema(mode).safeParse(values)
     if (!parsed.success) {
       for (const issue of parsed.error.issues) setError(issue.path[0] as keyof Lead,{message:issue.message},{shouldFocus:true})
       return
@@ -36,7 +36,7 @@ export function LeadForm({enabled, mode, siteKey}: {enabled:boolean,mode:string,
     if (!token) {setFeedback('Complete the verification to continue.');return}
     try {
       const response = await fetch('/api/inquiries',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({lead:parsed.data,token,mode})})
-      if (!response.ok) {setFeedback('Your request could not be sent. Try again or contact us directly.');return}
+      if (!response.ok) {setFeedback(response.status===429?'Too many attempts. Try again later.':response.status===409?'An identical request is being processed. Wait a moment before retrying.':'Your request could not be sent. Try again or contact us directly.');return}
       reset()
       setFeedback('Your inquiry was sent. Meet Patel can respond using the details you provided.')
     } catch {
@@ -47,14 +47,14 @@ export function LeadForm({enabled, mode, siteKey}: {enabled:boolean,mode:string,
     }
   }
 
-  if (!enabled) return <div className="panel"><h2>{mode} request</h2><p>Online requests are currently unavailable. Call or email Meet Patel to discuss your mortgage.</p><div className="actions"><Link className="text-link" href="/contact">Contact options</Link></div></div>
+  if (!enabled || !siteKey) return <div className="panel"><h2>{mode} request</h2><p>Online requests are currently unavailable. Call or email Meet Patel to discuss your mortgage.</p><div className="actions"><Link className="text-link" href="/contact">Contact options</Link></div></div>
   return <div className="panel"><h2>{mode} request</h2>
     <Script src="https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit" onReady={()=>setReady(true)} onError={()=>setFeedback('Verification is unavailable. Please call or email us.')}/>
     <form onSubmit={handleSubmit(submit)} noValidate>
       <div className="form-grid">
         <label className="field">Name<input autoComplete="name" maxLength={100} {...register('name')} aria-invalid={!!errors.name}/>{errors.name && <span className="field-error" role="alert">{errors.name.message}</span>}</label>
         <label className="field">Email<input autoComplete="email" type="email" maxLength={254} {...register('email')} aria-invalid={!!errors.email}/>{errors.email && <span className="field-error" role="alert">{errors.email.message}</span>}</label>
-        <label className="field">Phone (optional)<input type="tel" autoComplete="tel" maxLength={30} {...register('phone')} aria-invalid={!!errors.phone}/>{errors.phone && <span className="field-error" role="alert">{errors.phone.message}</span>}</label>
+        <label className="field">{mode==='Callback'?'Phone (required)':'Phone (optional)'}<input type="tel" required={mode==='Callback'} autoComplete="tel" maxLength={30} {...register('phone')} aria-invalid={!!errors.phone}/>{errors.phone && <span className="field-error" role="alert">{errors.phone.message}</span>}</label>
         <label className="field">Mortgage purpose<select {...register('purpose')}>{[...purposes,'Other'].map(p=><option key={p}>{p}</option>)}</select></label>
         <label className="field">Preferred callback time (optional)<input maxLength={100} {...register('preferredTime')}/></label>
       </div>

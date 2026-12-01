@@ -9,7 +9,10 @@ export const calculators = [
   { id:'land-transfer-tax-calculator', title:'Land transfer tax', description:'Estimate Ontario tax and Toronto municipal tax, plus applicable refunds.', icon:Landmark },
 ] as const
 
+export type CalculatorId = typeof calculators[number]['id']
+
 export const digitalTools = [
+  {id:'realtor-financing-sheet',title:'Realtor financing sheet',description:'Create a printable financing estimate for a property.',icon:Receipt},
   {id:'mortgage-checklist',title:'Mortgage checklist',description:'Track the documents you may need for a mortgage.',icon:Receipt},
   {id:'renewal-reminder',title:'Renewal reminder',description:'Download a reminder for your calendar.',icon:Banknote},
   {id:'mortgage-glossary',title:'Mortgage glossary',description:'Look up Canadian mortgage terms in plain language.',icon:Landmark},
